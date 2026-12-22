@@ -88,7 +88,7 @@ function gecmis(){
 }
 function kapak(){const p=(oku('ad')||'').split(' ');$('soyad').value=p.length>1?p.pop():'';$('ad').value=p.join(' ');$('sifre').value='';$('lmsg').textContent='';$('isimler').hidden=true;$('isimler').innerHTML=''}
 
-$('gform').onsubmit=e=>{e.preventDefault();const t=i=>$(i).value.trim().replace(/\s+/g,' '),a=t('ad'),s=t('soyad');if(a&&s)girisYap(a+' '+s)};
+$('gform').onsubmit=e=>{e.preventDefault();const t=i=>$(i).value.trim().replace(/\s+/g,' '),a=t('ad'),s=t('soyad');if(a&&s&&Q.length)girisYap(a+' '+s)};
 $('basla').onclick=()=>suren()?goster('quiz'):yeniTest();
 $('cik').onclick=()=>goster('home');
 $('gecbtn').onclick=()=>goster('gecmis');
@@ -112,7 +112,7 @@ $('evet').onclick=()=>{S.tur++;S.asked='';S.cur=null;kaydet();ana()};
 
 (async()=>{
   try{const r=await fetch('sorular.json');if(!r.ok)throw 0;Q=await r.json()}
-  catch(e){$('home').hidden=false;$('kalan').textContent='!';$('kalanyazi').textContent='Sorular yüklenemedi. Bağlantını kontrol edip sayfayı yenile.';return}
+  catch(e){$('giris').hidden=true;$('home').hidden=false;$('kalan').textContent='!';$('kalanyazi').textContent='Sorular yüklenemedi. Bağlantını kontrol edip sayfayı yenile.';return}
   Q.forEach(q=>by[q.s]=q);
   goster('giris');
 })();

@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-title" content="Tıp Soruları">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1d090f);--ink:light-dark(#2a0b14,#ffeeea);--soft:light-dark(#6d4650,#d3aab1);--liver:light-dark(#8a1538,#6d0f2b);--pink:light-dark(#ffe1dc,#3a141f);--line:light-dark(#eac4c0,#5b2734);--hot:#ffc93c;--fill:light-dark(#8a1538,#ff8fa3);--ok:light-dark(#0b6b4f,#7fe0bd);--okbg:light-dark(#d9f3e8,#0f3a2c);--no:light-dark(#a3190f,#ffb1a6);--nobg:light-dark(#ffe0da,#4d1714)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:#fff;--ink:#2a0b14;--soft:#6d4650;--liver:#8a1538;--pink:#ffe1dc;--line:#eac4c0;--hot:#ffc93c;--fill:#8a1538;--ok:#0b6b4f;--okbg:#d9f3e8;--no:#a3190f;--nobg:#ffe0da}
+@media(prefers-color-scheme:dark){:root{--bg:#1d090f;--ink:#ffeeea;--soft:#d3aab1;--liver:#6d0f2b;--pink:#3a141f;--line:#5b2734;--fill:#ff8fa3;--ok:#7fe0bd;--okbg:#0f3a2c;--no:#ffb1a6;--nobg:#4d1714}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
@@ -67,13 +67,13 @@ details{border-bottom:1px solid var(--line)}summary{min-height:56px;display:flex
 .yan p:first-of-type{font-weight:700}.yan .dg{color:var(--ok)}.yan .yn{color:var(--no)}
 @media(max-width:760px){#home{grid-template-columns:minmax(0,1fr);min-height:0}#left{padding:36px 22px}#right{padding:28px 22px}h1{font-size:36px}#kalan{font-size:64px}#soru{font-size:21px}#quiz,#son{padding-inline:16px}#prog{gap:2px}}
 </style></head><body>
-<main id="giris" hidden><div id="kapak">
- <form id="gform"><h1>Tıp Soruları</h1><p>Başlamak için adını ve soyadını yaz.</p>
+<main id="giris"><div id="kapak">
+ <form id="gform" onsubmit="return false"><h1>Tıp Soruları</h1><p>Başlamak için adını ve soyadını yaz.</p>
  <label>İsim<input id="ad" autocomplete="given-name" maxlength="30" required></label>
  <label>Soyisim<input id="soyad" autocomplete="family-name" maxlength="30" required></label>
  <button class="go">Giriş yap</button>
  <small>İsmin, testi hazırlayan kişinin gördüğü listeye şifrelenerek eklenir. Çözümlerin yalnızca bu cihazda durur.</small></form>
- <form id="lform"><label>İsim listesi şifresi<input id="sifre" type="password" inputmode="numeric" autocomplete="off" required></label>
+ <form id="lform" onsubmit="return false"><label>İsim listesi şifresi<input id="sifre" type="password" inputmode="numeric" autocomplete="off" required></label>
  <button class="ghost">Listeyi aç</button><p id="lmsg" role="status"></p><ol id="isimler" hidden></ol></form>
 </div></main>
 <main id="home" hidden>
