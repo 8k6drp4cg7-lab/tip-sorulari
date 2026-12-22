@@ -55,17 +55,24 @@ function ana(){
   $('right').innerHTML=[...new Set(Q.map(q=>q.c))].map(c=>{const d=Q.filter(q=>q.c===c);
     return `<div class="ders"><div>${esc(c)}<span>${d.filter(q=>v.has(q.s)).length} / ${d.length}</span></div><div class="kare">${d.map(q=>v.has(q.s)?'<i class="x"></i>':'<i></i>').join('')}</div></div>`}).join('');
 }
+// Her cevaptan sonra bir iltifat; liste bitmeden aynısı gelmez. {ad} yerine kişinin adı yazılır.
+const OVGU={
+ d:['Harikasın {ad}!','Bu beyin tam doktorluk!','Tam isabet, çok zekisin!','Hocalar seni örnek göstermeli!','Müthişsin {ad}!','Bilgin göz kamaştırıyor!','Geleceğin en iyi doktorlarından birisin!','Kusursuz! Emeğin belli oluyor.','Sen bu işi biliyorsun {ad}!','Zekâna hayran kaldım!','Bravo, ışıl ışılsın!','Bu ne hız, bu ne isabet!','Hastaların çok şanslı olacak!','Efsanesin {ad}!','Hafızan muhteşem!','Beyaz önlük sana çok yakışacak!','Çalışkanlığın her halinden belli!','Sınav senden korksun!','Nefis bir cevap, tebrikler!','Parlak bir zihnin var!','Sen bir harikasın, böyle devam!','Dr. {ad}, muhteşemsin!','Bunu herkes bilemezdi!','Kendinle gurur duymalısın!','Tıbbın yıldızı sensin!','Şahanesin {ad}!','Odaklanman kıskanılacak cinsten!','Tertemiz bilgi, tertemiz cevap!','Seninle çalışmak çok keyifli!','Sen varken kitaba gerek yok!'],
+ y:['Vazgeçmemen çok değerli {ad}!','Azmin hayranlık verici!','Sen her yanlıştan daha güçlü çıkarsın!','Çabalaman bile harika!','Denemekten korkmaman çok güzel!','Bir dahakine bu soru senin {ad}!','Öğrenme isteğin paha biçilemez!','Bu soru zordu, sen daha güçlüsün!','Çok iyi gidiyorsun, bu da cebinde!','Sabrın tam bir doktor sabrı!','Senin gibi emek veren başarır!','Merakın seni çok ileri götürecek!','En iyi doktorlar da böyle öğrendi!','Pes etmeyen halin çok güzel {ad}!','Sana inanıyorum, sende bu ışık var!']};
+const torba={d:[],y:[]};let ovgu='';
+function iltifat(dogru){const k=dogru?'d':'y';if(!torba[k].length)torba[k]=karis(OVGU[k]);return torba[k].pop().replace('{ad}',ad.split(' ')[0])}
 function soru(){
   const c=tur(),n=c.q.length,[no,o,a]=c.q[c.i],q=by[no],bitti=a>=0,son=c.i===n-1;
   $('prog').innerHTML=c.q.map((y,i)=>`<i class="${y[2]===0?'d':y[2]>0?'y':i===c.i?'s':''}"></i>`).join('');
   $('no').textContent=`${c.i+1} / ${n}`;$('konu').textContent=(S.cur.tek?'Yanlışların tekrarı · ':'')+q.c;$('soru').textContent=q.q;
   $('sik').innerHTML=[...o].map((x,i)=>`<button data-o="${x}" ${bitti?'disabled':''} class="${bitti?(+x===0?'d':+x===a?'y':''):''}"><b>${H[i]}</b><span>${esc(q.o[x])}</span></button>`).join('');
-  $('geri').innerHTML=bitti?(a===0?'Doğru':'Yanlış. Doğru cevap: '+H[o.indexOf('0')])+(q.n?`<span class="not">Not: ${esc(q.n)}</span>`:''):'';
+  $('geri').innerHTML=bitti?(ovgu?`<span class="iltifat">${esc(ovgu)}</span>`:'')+(a===0?'Doğru':'Yanlış. Doğru cevap: '+H[o.indexOf('0')])+(q.n?`<span class="not">Not: ${esc(q.n)}</span>`:''):'';
   const y=c.q.filter(x=>x[2]>0).length;
   $('ileri').hidden=!bitti;$('ileri').textContent=!son?'Sonraki soru':y?`Yanlışlarını tekrar çöz (${y})`:'Sonucu gör';
 }
 function ileri(){
   const c=tur();
+  ovgu='';
   if(c.i<c.q.length-1)c.i++;
   else{
     const y=c.q.filter(x=>x[2]>0);
@@ -95,7 +102,7 @@ $('gecbtn').onclick=()=>goster('gecmis');
 
 $('kisi').onclick=()=>goster('giris');
 $('sik').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
-  const c=tur(),x=c.q[c.i];if(x[2]>=0)return;x[2]=+b.dataset.o;
+  const c=tur(),x=c.q[c.i];if(x[2]>=0)return;x[2]=+b.dataset.o;ovgu=iltifat(x[2]===0);
   if(!S.cur.tek){S.coz++;if(x[2]===0)S.dog++;
     if(c.i===c.q.length-1)S.gec=[...S.gec,{t:Date.now(),d:c.q.map(y=>kod(y[0])+y[2]).join('')}].slice(-60)}
   kaydet();soru()};
