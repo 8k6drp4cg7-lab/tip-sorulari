@@ -1,3 +1,4 @@
+import {isimYaz,isimOku,yeniAnahtar} from './isimler.js';
 {
 const $=i=>document.getElementById(i),N=20,H='ABCDE',ON='2e:';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -8,53 +9,27 @@ const oku=k=>{try{return localStorage.getItem(ON+k)}catch(e){return null}},yazL=
 // asked: sorulan soru numaraları; cur: açık test [[no, şık sırası, cevap]], tek: tekrar turu; gec: biten testler
 const bos=()=>({v:2,t:0,tur:1,asked:'',cur:null,coz:0,dog:0,gec:[]});
 const gecerli=s=>s&&s.v===2&&typeof s.asked==='string'&&Array.isArray(s.gec);
-let Q=[],by={},S=bos(),ad='',view='',timer=0,kirli=false,bagli=false;
+let Q=[],by={},S=bos(),ad='',view='';
 const anahtar=a=>a.toLocaleLowerCase('tr');
 const karis=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const sira=()=>karis([0,1,2,3,4]).join('');
 
-async function sor(d,kal){
-  const r=await fetch(SUNUCU,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d),keepalive:!!kal});
-  return r.json();
+function kaydet(){S.t=Date.now();yazL('s:'+anahtar(ad),JSON.stringify(S))}
+async function isimGonder(){
+  const kim=ad,k='k:'+anahtar(kim);let a=oku(k);if(!a){a=yeniAnahtar();yazL(k,a)}
+  try{return await isimYaz(kim,a)}catch(e){return 0}
 }
-function kaydet(){S.t=Date.now();yazL('s:'+anahtar(ad),JSON.stringify(S));kirli=true;clearTimeout(timer);timer=setTimeout(gonder,3000)}
-async function gonder(kal){
-  if(!SUNUCU||!bagli||!kirli)return;
-  clearTimeout(timer);kirli=false;
-  try{const r=await sor({i:'kaydet',ad,veri:JSON.stringify(S)},kal===true);if(!r.ok)throw 0}catch(e){kirli=true}
-}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)gonder(true)});
-addEventListener('online',()=>bagli?gonder():baglan());
+addEventListener('online',()=>{if(ad)isimGonder()});
 
-function birlestir(a,b){
-  const y=a.t>=b.t?a:b,e=y===a?b:a,g=new Map([...e.gec,...y.gec].map(x=>[x.t,x]));
-  return {...y,asked:y.tur===e.tur?kapa([...new Set([...ac(y.asked),...ac(e.asked)])]):y.asked,gec:[...g.values()].sort((p,q)=>p.t-q.t).slice(-60)};
-}
 function temizle(s){
   s.asked=kapa(ac(s.asked).filter(n=>by[n]));
   if(s.cur&&!s.cur.q.every(x=>by[x[0]]))s.cur=null;
   return s;
 }
-async function baglan(){
-  if(!SUNUCU||!ad)return;
-  const kim=ad;
-  try{
-    const r=await sor({i:'giris',ad});
-    if(!r.ok||kim!==ad)return;
-    bagli=true;
-    let d=null;try{d=JSON.parse(r.veri)}catch(e){}
-    if(gecerli(d)){
-      const once=S.t;S=temizle(birlestir(S,d));yazL('s:'+anahtar(ad),JSON.stringify(S));
-      if(view==='home')ana();else if(view==='quiz'&&d.t>once)goster('home');
-      if(S.t>d.t)kirli=true;
-    }else if(S.t)kirli=true;
-    gonder();
-  }catch(e){}
-}
 function girisYap(a){
-  ad=a;yazL('ad',a);bagli=false;kirli=false;S=bos();
+  ad=a;yazL('ad',a);S=bos();
   try{const l=JSON.parse(oku('s:'+anahtar(a)));if(gecerli(l))S=temizle(l)}catch(e){}
-  goster('home');baglan();
+  goster('home');isimGonder();
 }
 function yeniTest(){
   const v=new Set(ac(S.asked));
@@ -69,7 +44,7 @@ function yeniTest(){
 }
 const suren=()=>S.cur&&!S.cur.bitti;
 const tur=()=>S.cur.tek||S.cur;
-function goster(v){view=v;for(const i of['giris','home','quiz','son','gecmis','liste'])$(i).hidden=i!==v;({giris(){},home:ana,quiz:soru,son:sonuc,gecmis,liste})[v]();scrollTo(0,0)}
+function goster(v){view=v;for(const i of['giris','home','quiz','son','gecmis'])$(i).hidden=i!==v;({giris:kapak,home:ana,quiz:soru,son:sonuc,gecmis})[v]();scrollTo(0,0)}
 function ana(){
   const v=new Set(ac(S.asked)),k=Q.length-v.size,t=suren()&&tur();
   $('kalan').textContent=k;$('kalanyazi').textContent=`soru kaldı (toplam ${Q.length}, ${S.tur}. tur)`;
@@ -96,7 +71,7 @@ function ileri(){
     const y=c.q.filter(x=>x[2]>0);
     // Yanlışlar, hepsi doğru çözülene kadar yeniden sorulur.
     if(y.length)S.cur.tek={i:0,q:karis(y).map(x=>[x[0],sira(),-1])};
-    else{S.cur.bitti=1;S.cur.tek=null;kaydet();gonder();return goster('son')}
+    else{S.cur.bitti=1;S.cur.tek=null;kaydet();return goster('son')}
   }
   kaydet();soru();scrollTo(0,0);
 }
@@ -111,28 +86,26 @@ function gecmis(){
   $('gecmis').innerHTML='<div class="ust"><h2>Çözdüğüm testler</h2><button class="ghost" data-h>Ana ekran</button></div>'+[...S.gec].reverse().map(g=>{const l=testAc(g),y=l.filter(x=>x[1]>0);
     return `<details><summary>${esc(tarih(g.t))}<span>${l.length-y.length} / ${l.length}</span></summary>${y.length?yanlisHtml(y):'<p>Bu testte yanlışın yok.</p>'}</details>`}).join('');
 }
-function liste(){$('lform').hidden=!SUNUCU;$('ltab').innerHTML='';$('sifre').value='';$('lmsg').textContent=SUNUCU?'':'İsim listesi henüz bağlanmadı.'}
+function kapak(){const p=(oku('ad')||'').split(' ');$('soyad').value=p.length>1?p.pop():'';$('ad').value=p.join(' ');$('sifre').value='';$('lmsg').textContent='';$('isimler').hidden=true;$('isimler').innerHTML=''}
 
 $('gform').onsubmit=e=>{e.preventDefault();const t=i=>$(i).value.trim().replace(/\s+/g,' '),a=t('ad'),s=t('soyad');if(a&&s)girisYap(a+' '+s)};
 $('basla').onclick=()=>suren()?goster('quiz'):yeniTest();
 $('cik').onclick=()=>goster('home');
 $('gecbtn').onclick=()=>goster('gecmis');
-$('lisbtn').onclick=()=>goster('liste');
-$('kisi').onclick=async()=>{gonder(true);ad='';yazL('ad','');$('ad').value=$('soyad').value='';goster('giris')};
+
+$('kisi').onclick=()=>goster('giris');
 $('sik').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
   const c=tur(),x=c.q[c.i];if(x[2]>=0)return;x[2]=+b.dataset.o;
   if(!S.cur.tek){S.coz++;if(x[2]===0)S.dog++;
     if(c.i===c.q.length-1)S.gec=[...S.gec,{t:Date.now(),d:c.q.map(y=>kod(y[0])+y[2]).join('')}].slice(-60)}
   kaydet();soru()};
 $('ileri').onclick=ileri;
-for(const i of['son','gecmis','liste'])$(i).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('y'in b.dataset)yeniTest();else if('h'in b.dataset)goster('home')});
-$('lform').onsubmit=async e=>{e.preventDefault();$('lmsg').textContent='Açılıyor…';$('ltab').innerHTML='';
-  try{const r=await sor({i:'liste',sifre:$('sifre').value});
-    if(view!=='liste')return;
-    if(!r.ok){$('lmsg').textContent=r.hata||'Liste açılamadı.';return}
-    $('sifre').value='';$('lform').hidden=true;$('lmsg').textContent=`${r.liste.length} kişi giriş yaptı.`;
-    $('ltab').innerHTML='<table><thead><tr><th>İsim soyisim</th><th>Son giriş</th><th>Çözdüğü soru</th></tr></thead><tbody>'+r.liste.map(k=>`<tr><td>${esc(k.ad)}</td><td>${esc(tarih(k.son))}</td><td>${esc(k.coz)}</td></tr>`).join('')+'</tbody></table>';
-  }catch(x){$('lmsg').textContent='Bağlantı kurulamadı. İnterneti kontrol edip yeniden dene.'}};
+for(const i of['son','gecmis'])$(i).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('y'in b.dataset)yeniTest();else if('h'in b.dataset)goster('home')});
+$('lform').onsubmit=async e=>{e.preventDefault();$('lmsg').textContent='Açılıyor…';$('isimler').hidden=true;
+  try{const l=await isimOku($('sifre').value.trim());$('sifre').value='';
+    $('lmsg').textContent=l.length?`${l.length} kişi girdi`:'Henüz kimse girmedi.';
+    $('isimler').innerHTML=l.map(x=>`<li>${esc(x)}</li>`).join('');$('isimler').hidden=!l.length;
+  }catch(x){$('lmsg').textContent=x.message==='sifre'?'Şifre yanlış.':'Bağlantı kurulamadı. İnterneti kontrol edip yeniden dene.'}};
 $('sifir').onclick=()=>{$('sifir').hidden=true;$('onay').hidden=false};
 $('hayir').onclick=ana;
 $('evet').onclick=()=>{S.tur++;S.asked='';S.cur=null;kaydet();ana()};
@@ -141,6 +114,6 @@ $('evet').onclick=()=>{S.tur++;S.asked='';S.cur=null;kaydet();ana()};
   try{const r=await fetch('sorular.json');if(!r.ok)throw 0;Q=await r.json()}
   catch(e){$('home').hidden=false;$('kalan').textContent='!';$('kalanyazi').textContent='Sorular yüklenemedi. Bağlantını kontrol edip sayfayı yenile.';return}
   Q.forEach(q=>by[q.s]=q);
-  const a=oku('ad');if(a)girisYap(a);else goster('giris');
+  goster('giris');
 })();
 }
