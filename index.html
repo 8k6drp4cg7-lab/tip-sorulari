@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>2E soru havuzu</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="2E Test">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d090f);--ink:light-dark(#2a0b14,#ffeeea);--soft:light-dark(#6d4650,#d3aab1);--liver:light-dark(#8a1538,#6d0f2b);--pink:light-dark(#ffe1dc,#3a141f);--line:light-dark(#eac4c0,#5b2734);--hot:#ffc93c;--fill:light-dark(#8a1538,#ff8fa3);--ok:light-dark(#0b6b4f,#7fe0bd);--okbg:light-dark(#d9f3e8,#0f3a2c);--no:light-dark(#a3190f,#ffb1a6);--nobg:light-dark(#ffe0da,#4d1714)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:48px;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+h1,h2,p{margin:0}
+.go{background:var(--hot);color:#2a0b14;font-weight:700;font-size:19px;padding:14px 26px;border-radius:12px}
+.go:disabled{opacity:.6}
+.ghost{border:2px solid currentColor;border-radius:12px;padding:10px 20px;font-weight:500}
+/* ana ekran */
+#home{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:100vh;min-height:100dvh}
+#left{background:var(--liver);color:#fff;padding:48px 36px;display:flex;flex-direction:column;gap:22px;justify-content:center}
+h1{font-size:46px;line-height:1.05;font-weight:800}
+#kalan{font-size:84px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+#left small{font-size:15px;color:#ffd5d0}
+#right{padding:36px;align-self:center}
+.ders{margin-bottom:18px}
+.ders div:first-child{display:flex;justify-content:space-between;gap:12px;font-weight:500}
+.ders span{color:var(--soft);font-variant-numeric:tabular-nums}
+.kare{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
+.kare i{width:9px;height:9px;border-radius:2px;background:var(--pink);box-shadow:inset 0 0 0 1px var(--line)}
+.kare i.x{background:var(--fill);box-shadow:none}
+/* test */
+#quiz,#son{max-width:860px;margin:auto;padding:20px 24px 60px}
+#bar{display:flex;align-items:center;gap:16px;margin-bottom:26px}
+#prog{flex:1;display:flex;gap:4px}
+#prog i{flex:1;height:8px;border-radius:4px;background:var(--pink)}
+#prog i.d{background:var(--ok)}#prog i.y{background:var(--no)}#prog i.s{background:var(--hot)}
+#no{font-weight:700;font-variant-numeric:tabular-nums}
+#giris,#gecmis,#liste{max-width:760px;margin:auto;padding:28px 24px 60px}
+#giris{min-height:100vh;min-height:100dvh;max-width:none;background:var(--liver);color:#fff;display:grid;place-content:center;justify-items:stretch}
+form{display:grid;gap:14px;max-width:420px}
+label{font-weight:500}
+input{display:block;width:100%;font:inherit;min-height:52px;padding:10px 14px;margin-top:4px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+input:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+form small{font-size:15px}
+#giris small{color:#ffd5d0}
+.ust{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:22px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line)}th{color:var(--soft);font-weight:500;font-size:15px}
+td:nth-child(n+2){font-variant-numeric:tabular-nums}
+details{border-bottom:1px solid var(--line)}summary{min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font-weight:700}
+.konu{color:var(--soft);font-size:15px}
+#soru{font-size:25px;line-height:1.32;font-weight:700;margin:6px 0 22px;text-wrap:pretty}
+#sik{display:grid;gap:10px}
+#sik button{display:flex;gap:14px;align-items:center;text-align:left;width:100%;padding:13px 16px;min-height:60px;border:2px solid var(--line);border-radius:12px;color:var(--ink)}
+#sik b{flex:none;width:32px;height:32px;border-radius:50%;background:var(--pink);display:grid;place-items:center}
+#sik button:disabled{cursor:default;opacity:1}
+#sik .d{border-color:var(--ok);background:var(--okbg)}#sik .y{border-color:var(--no);background:var(--nobg)}
+#alt{margin-top:18px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;min-height:58px}
+#alt p{flex:1 1 320px;font-weight:700}
+.not{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+/* sonuç */
+#skor{background:var(--liver);color:#fff;border-radius:18px;padding:32px;display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:center;margin-bottom:28px}
+#skor strong{font-size:72px;line-height:1;font-weight:800}
+.yan{border-top:1px solid var(--line);padding:16px 0}
+.yan p:first-of-type{font-weight:700}.yan .dg{color:var(--ok)}.yan .yn{color:var(--no)}
+@media(max-width:760px){#home{grid-template-columns:minmax(0,1fr);min-height:0}#left{padding:36px 22px}#right{padding:28px 22px}h1{font-size:36px}#kalan{font-size:64px}#soru{font-size:21px}#quiz,#son{padding-inline:16px}#prog{gap:2px}}
+</style></head><body>
+<main id="giris" hidden><form id="gform">
+ <h1>2E soru havuzu</h1><p>Başlamak için adını ve soyadını yaz.</p>
+ <label>İsim<input id="ad" autocomplete="given-name" maxlength="30" required></label>
+ <label>Soyisim<input id="soyad" autocomplete="family-name" maxlength="30" required></label>
+ <button class="go">Giriş yap</button>
+ <small>Adın, giriş zamanın ve çözümlerin kaydedilir. Testi hazırlayan kişi giriş yapanların listesini görebilir.</small>
+</form></main>
+<main id="home" hidden>
+ <section id="left">
+  <h1>2E soru havuzu</h1>
+  <div><div id="kalan">…</div><p id="kalanyazi">Sorular yükleniyor</p></div>
+  <div class="btns"><button class="go" id="basla" disabled>20 soruluk test oluştur</button></div>
+  <small id="bilgi"></small>
+  <div class="btns"><button class="ghost" id="gecbtn">Çözdüğüm testler</button><button class="ghost" id="lisbtn">İsim listesi</button></div>
+  <div><div class="btns"><button class="ghost" id="sifir">Havuzu sıfırla</button><button class="ghost" id="kisi">Kişi değiştir</button></div><div id="onay" hidden><p>Sorulan tüm sorular havuza geri dönsün mü?</p><div class="btns" style="margin-top:10px"><button class="ghost" id="evet">Evet, sıfırla</button> <button class="ghost" id="hayir">Vazgeç</button></div></div></div>
+ </section>
+ <section id="right" aria-label="Derslere göre sorulan sorular"></section>
+</main>
+<main id="quiz" hidden>
+ <div id="bar"><button class="ghost" id="cik">Ana ekran</button><div id="prog" aria-hidden="true"></div><span id="no"></span></div>
+ <p class="konu" id="konu"></p><h2 id="soru"></h2><div id="sik"></div>
+ <div id="alt"><p id="geri" aria-live="polite"></p><button class="go" id="ileri" hidden>Sonraki soru</button></div>
+</main>
+<main id="son" hidden></main>
+<main id="gecmis" hidden></main>
+<main id="liste" hidden><div class="ust"><h2>Giriş yapanlar</h2><button class="ghost" data-h>Ana ekran</button></div>
+ <form id="lform"><label>Liste şifresi<input id="sifre" type="password" autocomplete="off" required></label><button class="go">Listeyi aç</button></form>
+ <p id="lmsg" role="status"></p><div id="ltab"></div></main>
+<script src="ayar.js"></script>
+<script src="uygulama.js"></script></body></html>
